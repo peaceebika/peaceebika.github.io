@@ -192,7 +192,12 @@ nav{padding:7px 9px 7px 18px;border-radius:32px;flex-wrap:nowrap}
 #menu .btn{text-align:center;margin-top:10px;font-size:15px}
 section[id],#teach,footer{scroll-margin-top:84px}
 }
-</style><nav aria-label="Main"><a class="logo" href="#home" aria-label="Peace Ebika home">Peace Ebika</a><button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6H21 M3 12H21 M3 18H21"/></svg></button><div id="menu"><div class="links"><a href="#about">About</a><a href="#work">Projects</a><a href="#teach">Teaching</a><a href="#contact">Connect</a></div><a class="btn" href="#collab">Work with me ↓</a></div></nav><script>
+</style><style>
+:root{--clearance:96px}
+body{padding-top:var(--clearance)}
+nav[aria-label="Main"]{position:fixed;top:9px;left:0;right:0;margin:0 auto;z-index:100;background:rgba(255,255,255,.97)}
+section[id],#teach,footer#contact{scroll-margin-top:var(--clearance)}
+</style><nav aria-label="Main"><a class="logo" href="./" aria-label="Peace Ebika home">Peace Ebika</a><button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6H21 M3 12H21 M3 18H21"/></svg></button><div id="menu"><div class="links"><a href="#about">About</a><a href="#work">Projects</a><a href="#teach">Teaching</a><a href="#contact">Connect</a></div><a class="btn" href="#collab">Work with me ↓</a></div></nav><script>
 (()=>{
 const toggle=document.getElementById('toggle'),nav=toggle.closest('nav');
 const opened=()=>toggle.getAttribute('aria-expanded')==='true';
@@ -278,12 +283,28 @@ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['
 (()=>{
 const nav=document.querySelector('nav'),deck=document.querySelector('.deck');
 function adjust(){
-const top=innerHeight<=640?8:nav.offsetHeight+20;
+const top=nav.offsetHeight+24;
+document.documentElement.style.setProperty('--clearance',top+'px');
 deck.style.setProperty('--offset',top+'px');
 const room=innerHeight-top-Math.max(...Array.from(deck.children,e=>e.offsetHeight))-12;
 deck.style.setProperty('--gap',Math.max(8,Math.min(64,Math.floor(room/4)))+'px');
 }
 addEventListener('resize',adjust);adjust();
-document.querySelector('.logo').onclick=e=>{e.preventDefault();history.replaceState(null,'','#home');window.scrollTo(0,0)};
+new ResizeObserver(adjust).observe(nav);
+const logo=nav.querySelector('.logo');
+const clean=location.href.split('#')[0];
+logo.href=clean;
+function clearHash(){
+ try{history.replaceState(history.state,'',clean)}catch{location.hash=''}
+}
+if(location.hash==='#home')clearHash();
+function goHome(e){
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ clearHash();
+ window.scrollTo({top:0,left:0,behavior:'auto'});
+}
+logo.onclick=goHome;
+document.querySelector('footer a[href="#"]')?.addEventListener('click',goHome);
 })();
 </script></html>
